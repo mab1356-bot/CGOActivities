@@ -32,7 +32,7 @@ var DAY_NAMES=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چه�
 var MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 
 let dbClient=null, session=null, managerReportEnabled=false, forced=false;
-const APP_VERSION='1.1.0', PERSON_COLS='id,firstname,lastname,personnelid,username,role';
+const APP_VERSION='1.1.1', PERSON_COLS='id,firstname,lastname,personnelid,username,role';
 const KEYS={persons:'persons',holidays:'holidays'}, cache={persons:[],holidays:[]};
 const readAllPages=window.ICOData.readAllPages;
 function getSession(){return session}
