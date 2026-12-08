@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="ico-release" content="1.0.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CGOActivity | ثبت عدم حضور</title>
+<meta name="theme-color" content="#2563eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CGOActivity">
+<meta name="description" content="سامانه یکپارچه CGOActivity و ثبت عدم حضور کارکنان">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect fill='%232563eb' width='100' height='100' rx='20'/%3E%3Cpath fill='white' d='M20 70 L40 50 L55 60 L80 30 L80 70 Z'/%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+
+<link rel="stylesheet" href="./assets/css/app.css?v=1.0.0">
+</head>
+<body>
+<div id="login_modal" class="auth-root" style="display:flex"><div class="auth-card"><h1 class="auth-title">CGOActivity</h1><p>سامانه مستقل ثبت عدم حضور</p><form id="login_form"><div class="form-group"><label for="login_username">نام کاربری</label><input id="login_username" autocomplete="username" required></div><div class="form-group"><label for="login_password">رمز عبور</label><input id="login_password" type="password" autocomplete="current-password" required></div><button id="btn_login" class="btn btn-success" type="submit">ورود</button></form><div id="login_alert_box" class="alert" role="status"></div></div></div>
+<div id="password_modal" class="modal-overlay hidden"><div class="modal"><h3 id="password_title">تغییر رمز عبور</h3><form id="password_form"><div class="form-group"><label for="new_pass">رمز جدید (حداقل ۸ نویسه)</label><input id="new_pass" type="password" autocomplete="new-password" minlength="8" required></div><div class="form-group"><label for="confirm_pass">تکرار رمز</label><input id="confirm_pass" type="password" autocomplete="new-password" required></div><div id="password_error" class="alert" role="status"></div><button id="password_submit" class="btn btn-success" type="submit">ذخیره</button> <button id="password_cancel" class="btn btn-secondary" type="button">انصراف</button></form></div></div>
+  <section id="attendance_module" class="attendance-module hidden">
+    <header class="module-topbar">
+      <div class="module-topbar-brand"><span class="module-topbar-icon">📅</span><div><strong id="attendance_module_title">ثبت عدم حضور</strong><small>مرخصی، مأموریت، آموزش و سایر رویدادها</small></div></div>
+      <div class="module-topbar-actions"><span class="app-version-chip">نسخه <span class="app-version-display">...</span></span><button class="btn-icon" id="btn_attendance_theme" title="تغییر تم">🌙</button><span id="attendance_user_name"></span><button class="btn-icon" id="btn_attendance_password" title="تغییر رمز عبور">🔑</button><button class="btn-icon" id="btn_attendance_logout" title="خروج از سامانه">🚪</button></div>
+    </header>
+    <main class="attendance-content">
+      <div class="attendance-intro"><div><span class="module-home-kicker">CGOActivity</span><h2>ثبت رویدادهای عدم حضور</h2><p>روزهای شنبه تا چهارشنبه حضور پیش‌فرض محسوب می‌شوند؛ فقط موارد متفاوت را ثبت کنید.</p></div><div class="attendance-rule"><b>قاعده پایه</b><span>شنبه تا چهارشنبه: حضور</span><span>پنجشنبه و جمعه: غیرکاری</span></div></div>
+      <div id="att_module_message" class="alert" role="status"></div>
+      <div class="attendance-tabs"><button class="active" data-att-tab="form">ثبت رویداد</button><button data-att-tab="history">سوابق من</button><button data-att-tab="report" id="att_report_tab" class="hidden">داشبورد عدم حضور</button><button data-att-tab="staff" id="att_staff_tab" class="hidden">گزارش کارکنان</button></div>
+      <p id="att_manager_notice" class="hint hidden">گزارش کارکنان برای نقش مدیر پس از تأیید دسترسی سمت سرور فعال می‌شود.</p><section id="att_panel_form" class="attendance-panel">
+        <h3>ثبت رویداد جدید</h3>
+        <input type="hidden" id="att_event_id">
+        <div class="form-row">
+          <div class="form-group"><label for="att_type">نوع رویداد</label><select id="att_type"><option value="leave_daily">مرخصی روزانه</option><option value="leave_hourly">مرخصی ساعتی</option><option value="mission_in">مأموریت داخل استان</option><option value="mission_out">مأموریت خارج استان</option><option value="training">دوره آموزشی</option><option value="other">سایر موارد</option></select></div>
+        </div>
+        <div id="att_time_row">
+          <div class="form-row att-datetime-row">
+            <div class="form-group"><label for="att_start_date">تاریخ شروع (شمسی)</label><input id="att_start_date" type="text" class="date-picker" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۱"></div>
+            <div class="form-group"><label for="att_start_time">ساعت شروع (۲۴ ساعته)</label><input id="att_start_time" type="time" step="60" lang="en-GB"></div>
+          </div>
+          <div class="form-row att-datetime-row">
+            <div class="form-group" id="att_end_date_group"><label for="att_end_date">تاریخ پایان (شمسی)</label><input id="att_end_date" type="text" class="date-picker" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۱"></div>
+            <div class="form-group"><label for="att_end_time">ساعت پایان (۲۴ ساعته)</label><input id="att_end_time" type="time" step="60" lang="en-GB"></div>
+          </div>
+          <p class="att-time-hint" id="att_time_hint">برای رویداد چندروزه، ساعت شروع مربوط به تاریخ شروع و ساعت پایان مربوط به تاریخ پایان است.</p>
+        </div>
+        <div class="form-group"><label for="att_description">شرح (مقصد، عنوان، توضیحات و ...)</label><textarea id="att_description" rows="3" placeholder="شرح رویداد را وارد کنید..."></textarea></div>
+        <div class="attendance-form-actions"><button class="btn btn-success" id="btn_att_save">ثبت رویداد</button><button class="btn btn-secondary" id="btn_att_reset">پاک کردن فرم</button></div>
+        <div id="att_form_message" class="alert" role="status"></div>
+      </section>
+      <section id="att_panel_history" class="attendance-panel hidden"><h3>سوابق رویدادهای من</h3><div class="form-row"><div class="form-group"><label for="att_my_from">از تاریخ</label><input id="att_my_from" class="date-picker" type="text" inputmode="numeric" placeholder="تاریخ شمسی"></div><div class="form-group"><label for="att_my_to">تا تاریخ</label><input id="att_my_to" class="date-picker" type="text" inputmode="numeric" placeholder="تاریخ شمسی"></div></div><p class="hint">رویدادهای دارای هم‌پوشانی با بازه؛ تاریخ خالی یعنی بدون محدودیت.</p><div class="attendance-form-actions"><button class="btn btn-success" id="btn_att_refresh">به‌روزرسانی</button><button class="btn btn-secondary" id="btn_att_my_clear">پاک کردن فیلتر</button><button class="btn btn-secondary" id="btn_att_my_print" disabled>چاپ / ذخیره PDF</button></div><div id="att_my_events" class="table-wrap"></div></section>
+      <section id="att_panel_staff" class="attendance-panel hidden"><h3>گزارش عدم حضور کارکنان</h3><div class="form-row"><div class="form-group"><label for="att_staff_from">از تاریخ</label><input id="att_staff_from" class="date-picker" type="text" inputmode="numeric" placeholder="تاریخ شمسی"></div><div class="form-group"><label for="att_staff_to">تا تاریخ</label><input id="att_staff_to" class="date-picker" type="text" inputmode="numeric" placeholder="تاریخ شمسی"></div></div><p class="hint">مرتب‌سازی بر اساس شماره پرسنلی و سپس تاریخ شروع؛ رویدادهای هم‌پوشان با بازه نمایش داده می‌شوند.</p><div class="attendance-form-actions"><button class="btn btn-success" id="btn_att_staff_refresh">دریافت گزارش</button><button class="btn btn-secondary" id="btn_att_staff_print" disabled>چاپ / ذخیره PDF</button></div><div id="att_staff_events" class="table-wrap"></div></section>
+      <section id="att_panel_report" class="attendance-panel hidden"><h3>داشبورد مدیریتی عدم حضور</h3><p class="hint">این داشبورد فقط برای ادمین و سوپر ادمین قابل مشاهده است؛ بازه‌های چندروزه در جزئیات به تفکیک هر تاریخ و بر اساس روز کاری یا غیرکاری نمایش داده می‌شوند.</p><div class="form-row">
+        <div class="form-group"><label for="att_report_from">از تاریخ</label><input id="att_report_from" type="text" class="date-picker" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۰۱"></div>
+        <div class="form-group"><label for="att_report_to">تا تاریخ</label><input id="att_report_to" type="text" class="date-picker" inputmode="numeric" placeholder="۱۴۰۵/۰۸/۳۰"></div>
+        <div class="form-group"><label for="att_report_person">کارمند</label><select id="att_report_person"><option value="">همه کارکنان</option></select></div>
+      </div><div class="attendance-form-actions"><button class="btn btn-success" id="btn_att_report">به‌روزرسانی داشبورد</button><button class="btn btn-secondary" id="btn_att_report_csv">دریافت خروجی Excel (CSV)</button><button class="btn btn-secondary" id="btn_att_report_print">چاپ / ذخیره PDF</button></div><div id="att_report_summary" class="attendance-summary"></div><div id="att_report_results" class="table-wrap"></div></section>
+    </main>
+</section>
+<div id="print_area"></div>
+<script src="./config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="./assets/js/core.js" defer></script>
+<script src="./assets/js/app.js?v=1.0.0" defer></script>
+</body></html>
