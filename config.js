@@ -1,4 +1,4 @@
 window.CGO_CONFIG = {
-    url: 'https://chvauhqfpdimsatnlsgu.supabase.co',
-    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNodmF1aHFmcGRpbXNhdG5sc2d1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4MzI2MTUsImV4cCI6MjEwODQwODYxNX0.yWOUEpCw_gkqZlZP1mYOMVUrNH64WOGCVNAWCr_mCMw'
+    url: 'https://pljrwtxeyottetrbarlf.supabase.co',
+    key: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBsanJ3dHhleW90dGV0cmJhcmxmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MzAxOTksImV4cCI6MjExMjMwNjE5OX0.UWsZ6gd1KAdeY5RbVknLcXwFR4Y0RiQfC10O7uejeu8'
 };
