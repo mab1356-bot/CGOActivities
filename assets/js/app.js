@@ -32,11 +32,13 @@ var DAY_NAMES=['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چه�
 var MONTH_NAMES=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 
 let dbClient=null, session=null, managerReportEnabled=false, forced=false;
-const APP_VERSION='1.1.1', PERSON_COLS='id,firstname,lastname,personnelid,username,role';
+const APP_VERSION='1.1.2', PERSON_COLS='id,firstname,lastname,personnelid,username,role';
 const KEYS={persons:'persons',holidays:'holidays'}, cache={persons:[],holidays:[]};
 const readAllPages=window.ICOData.readAllPages;
 function getSession(){return session}
 function getData(k){return cache[k]||[]}
+const REPORT_EXCLUDED_PERSON_ID='7b273921-7f41-4a4d-81b6-a667007052f8';
+function reportPersonIncluded(id){return id!==REPORT_EXCLUDED_PERSON_ID}
 function sortPersonsById(p){return p.slice().sort((a,b)=>a.personnelId-b.personnelId)}
 async function pullTable(k){try{cache[k]=(await readAllPages(()=>dbClient.from(k).select(k==='persons'?PERSON_COLS:'id,date,title'),['id'])).map(p=>k==='persons'?{...p,firstName:p.firstname,lastName:p.lastname,personnelId:p.personnelid}:p);return true}catch{cache[k]=[];return false}}
 function getHolidayMap(){return Object.fromEntries(cache.holidays.map(h=>[h.date,h.title]))}
@@ -222,7 +224,7 @@ async function refreshStaffAttendance(){
   try{await checkManagerReportAccess();if(!canViewStaffAttendance())throw new Error('دسترسی تأیید نشد');
     if(!(await pullTable(KEYS.persons)))throw new Error('فهرست کارکنان دریافت نشد');
     var rows=await fetchAttendanceRows('',range.from,range.to);if(seq!==staffSeq||!canViewStaffAttendance())return;
-    var people=new Map(getData(KEYS.persons).map(p=>[p.id,p]));staffRows=rows.map(e=>{var p=people.get(e.person_id);return Object.assign({},e,{personnelId:p?p.personnelId:e.person_id,personName:p?p.firstName+' '+p.lastName:'نامشخص'})}).sort((a,b)=>String(a.personnelId).localeCompare(String(b.personnelId),'en',{numeric:true})||attendanceOrder(a,b));
+    var people=new Map(getData(KEYS.persons).map(p=>[p.id,p]));staffRows=rows.filter(e=>reportPersonIncluded(e.person_id)).map(e=>{var p=people.get(e.person_id);return Object.assign({},e,{personnelId:p?p.personnelId:e.person_id,personName:p?p.firstName+' '+p.lastName:'نامشخص'})}).sort((a,b)=>String(a.personnelId).localeCompare(String(b.personnelId),'en',{numeric:true})||attendanceOrder(a,b));
     staffRange=range;$('att_staff_events').innerHTML=attendanceTable(staffRows,true,false);$('btn_att_staff_print').disabled=false;
   }catch(e){if(seq===staffSeq){$('att_staff_events').textContent='گزارش دریافت نشد.';attendanceMessage('دریافت گزارش کارکنان ناموفق بود.','error')}}
 }
@@ -238,7 +240,7 @@ function printAttendanceList(staff){
 function populateAttendanceReportPeople(){
   if(!isAttendanceReportAdmin())return;
   var el=$('att_report_person');if(!el)return;var old=el.value;
-  el.innerHTML='<option value="">همه کارکنان</option>'+sortPersonsById(getData(KEYS.persons)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.firstName+' '+p.lastName)+'</option>').join('');
+  el.innerHTML='<option value="">همه کارکنان</option>'+sortPersonsById(getData(KEYS.persons).filter(p=>reportPersonIncluded(p.id))).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.firstName+' '+p.lastName)+'</option>').join('');
   if(old&&Array.from(el.options).some(o=>o.value===old))el.value=old;
 }
 // هر رویداد چندروزه را به ردیف‌های روزانه تبدیل می‌کند؛ تعطیلات رسمی و پنجشنبه/جمعه غیرکاری‌اند.
@@ -281,7 +283,8 @@ async function generateAttendanceReport(){
   if(jalaliToTimestamp(to)-jalaliToTimestamp(from)>3660*86400000){$('att_report_results').textContent='بازه داشبورد را حداکثر ده سال انتخاب کنید.';return}
   var fetched;try{if(!(await pullTable(KEYS.persons))||!(await pullTable(KEYS.holidays)))throw new Error('دریافت اطلاعات پایه ناموفق بود');fetched=await fetchAttendanceRows(person,from,to)}catch(e){if(seq!==dashboardSeq)return;$('att_report_results').textContent='دریافت گزارش ناموفق بود.';attendanceMessage(e.message,'error');return}
   if(seq!==dashboardSeq||!isAttendanceReportAdmin())return;
-  var persons=sortPersonsById(getData(KEYS.persons).filter(p=>!person||p.id===person)),personIds=new Set(persons.map(p=>p.id));
+  var persons=sortPersonsById(getData(KEYS.persons).filter(p=>reportPersonIncluded(p.id)&&(!person||p.id===person))),personIds=new Set(persons.map(p=>p.id));
+  fetched=fetched.filter(e=>reportPersonIncluded(e.person_id));
   var invalid=fetched.some(e=>!personIds.has(e.person_id)||!isValidJalaliDate(e.start_date)||!isValidJalaliDate(e.end_date)||normJ(e.start_date)>normJ(e.end_date)||!Object.hasOwn(ATT_TYPES,e.event_type)||(e.event_type==='leave_hourly'&&(normJ(e.start_date)!==normJ(e.end_date)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(normalizeTime(e.start_time))||!/^([01]\d|2[0-3]):[0-5]\d$/.test(normalizeTime(e.end_time))||timeToMinutes(e.end_time)<=timeToMinutes(e.start_time))));
   if(invalid){$('att_report_results').textContent='داده نامعتبر یا پرسنل نامشخص در گزارش وجود دارد؛ صحت داده‌ها را در سرور بررسی کنید.';return}
   var rows=fetched;
